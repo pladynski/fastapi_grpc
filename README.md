@@ -65,3 +65,13 @@ GraftConfig.host = "ws://localhost:50053/ws"
 GraftConfig.stateless = True
 print(KitchenBaseService.get_order("pizza").order_status)   # Delivery!
 ```
+
+## Smoke test (2026-12-08, fresh clone of this fork, real processes)
+
+- Upstream `4e2b63b` (three `grpc.server` processes plus the FastAPI app with gRPC stubs, April 2024 dependency versions) and this version ran with the same 9 HTTP requests to `app`: `GET /`, orders where everything is available, out of stock, not found, mixed, one without `order_id`, and two that fail validation (422). The status codes and response bodies were identical. The only difference is the randomly generated default `order_id`, which was masked in the comparison. Both runs used fastapi 0.110.1 and pydantic 2.6.4.
+- `bakery`, `bar` and `kitchen` (each a `gg` process) and `app` (uvicorn) ran as four separate processes. During the run, the only established TCP client of the three gateway ports was the `app` process, with one connection per service.
+- With `kitchen` stopped, the order still returned 201 and the `meal` field carried the connection error ("WebSocket connection to ws://localhost:50053/ws failed: [Errno 111] Connection refused ..."). Upstream behaves the same way and returns the gRPC error text ("failed to connect to all addresses ... Connection refused"). After `kitchen` was restarted, the same `app` process got `Delivery!` again. The same check was done for `bar`.
+- In this run `bar` used port 50054 in both versions, because 50052 was taken by another process on the test machine. The code defaults are unchanged.
+- The upstream repo has no automated tests.
+
+Links: [graftcode.com](https://www.graftcode.com), [gRPC vs. Graftcode](https://www.graftcode.com/compare/grpc), [Python quick start: expose a backend](https://docs.graftcode.com/quick-start/expose-backend/python), [connect microservices (Python)](https://docs.graftcode.com/quick-start/connect-microservices/python). Graftcode is free to use; only the Enterprise plan is paid.
