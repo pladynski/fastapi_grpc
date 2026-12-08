@@ -1,28 +1,33 @@
-import grpc
-from google.protobuf.json_format import MessageToDict
+from hypertube.utils.exception.HypertubeException import HypertubeException
+from websockets.exceptions import WebSocketException
 
 from core.config import settings
-from pb.kitchen_pb2 import OrderRequest
-from pb.kitchen_pb2_grpc import KitchenStub
+from graft_pypi_kitchen_4h2d8c import GraftConfig
+from graft_pypi_kitchen_4h2d8c.services.kitchen import KitchenBaseService
+
+# graft of the Kitchen service hosted by Graftcode Gateway (gg) in the kitchen process
+GraftConfig.host = f"ws://{settings.grpc_kitchen}/ws"
+GraftConfig.stateless = True
 
 
 class KitchenClient(object):
     def __init__(self):
-        self.channel = grpc.insecure_channel(f"{settings.grpc_kitchen}:50053")
-        # self.channel = grpc.insecure_channel("0.0.0.0:50053")
-        self.stub = KitchenStub(self.channel)
+        self.stub = KitchenBaseService
 
     def get_order(self, order):
         try:
-            stub = self.stub.GetOrder(OrderRequest(order=order))
+            stub = self.stub.get_order(order)
 
-            return MessageToDict(
-                stub,
-                preserving_proto_field_name=True,
-                including_default_value_fields=True
-            )
-
-        except grpc.RpcError as rpc_error:
             return {
-                "order_status": rpc_error.details()
+                "order_status": stub.order_status
+            }
+
+        except HypertubeException as rpc_error:
+            return {
+                "order_status": rpc_error.args[1]
+            }
+
+        except (OSError, WebSocketException) as error:
+            return {
+                "order_status": str(error)
             }

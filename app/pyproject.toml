@@ -12,8 +12,9 @@ pydantic = "^2.6.4"
 uvicorn = "^0.29.0"
 pydantic-settings = "^2.2.1"
 python-dotenv = "^1.0.1"
-grpcio = "^1.51.1"
-grpcio-tools = "^1.51.1"
+graft-pypi-bakery-hashid-exhmcx = "0.1.0"
+graft-pypi-bar-hashid-6yfak4 = "0.1.0"
+graft-pypi-kitchen-hashid-4h2d8c = "0.1.0"
 
 
 [tool.poetry.group.dev.dependencies]

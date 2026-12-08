@@ -1,31 +1,27 @@
-from grpc import StatusCode
-from grpc_interceptor.exceptions import NotFound, GrpcException
+from dataclasses import dataclass
 
-from pb.kitchen_pb2 import OrderResponse
-from pb.kitchen_pb2_grpc import KitchenServicer
-
-mock_meals = {
+_mock_meals = {
     "pasta": 10,
     "pizza": 5,
     "meat": 0
 }
 
 
-class KitchenBaseService(KitchenServicer):
+@dataclass
+class OrderResponse:
+    order_status: str = ""
 
-    def GetOrder(self, request, context):
-        meals_stock = mock_meals.get(request.order)
+
+class KitchenBaseService:
+
+    @staticmethod
+    def get_order(order: str) -> OrderResponse:
+        meals_stock = _mock_meals.get(order)
 
         if meals_stock is None:
-            raise GrpcException(
-                details="Meal not Found",
-                status_code=StatusCode.NOT_FOUND,
-            )
+            raise LookupError("Meal not Found")
 
         if meals_stock == 0:
-            raise NotFound(
-                details="Meal out of stock",
-                status_code=StatusCode.NOT_FOUND,
-            )
+            raise LookupError("Meal out of stock")
 
         return OrderResponse(order_status="Delivery!")

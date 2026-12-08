@@ -17,9 +17,9 @@ class GlobalConfig(BaseConfig):
     api_prefix: str = "/api"
     debug: bool = os.environ.get("DEBUG")
 
-    grpc_bakery: str = "bakery"
-    grpc_bar: str = "bar"
-    grpc_kitchen: str = "kitchen"
+    grpc_bakery: str = os.environ.get("GRPC_BAKERY", "bakery:50051")
+    grpc_bar: str = os.environ.get("GRPC_BAR", "bar:50052")
+    grpc_kitchen: str = os.environ.get("GRPC_KITCHEN", "kitchen:50053")
 
 
 settings = GlobalConfig()

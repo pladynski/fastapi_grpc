@@ -1,3 +1,8 @@
+[project]
+name = "kitchen"
+version = "0.1.0"
+requires-python = ">=3.10"
+
 [tool.poetry]
 name = "kitchen"
 version = "0.1.0"
@@ -7,9 +12,6 @@ readme = "README.md"
 
 [tool.poetry.dependencies]
 python = "^3.10"
-grpcio = "^1.51.1"
-grpcio-tools = "^1.51.1"
-grpc-interceptor = "^0.15.0"
 python-dotenv = "^1.0.1"
 pydantic = "^2.6.4"
 

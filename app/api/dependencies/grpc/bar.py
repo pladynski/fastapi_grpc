@@ -1,28 +1,33 @@
-import grpc
-from google.protobuf.json_format import MessageToDict
+from hypertube.utils.exception.HypertubeException import HypertubeException
+from websockets.exceptions import WebSocketException
 
 from core.config import settings
-from pb.bar_pb2 import OrderRequest
-from pb.bar_pb2_grpc import BarStub
+from graft_pypi_bar_6yfak4 import GraftConfig
+from graft_pypi_bar_6yfak4.services.bar import BarBaseService
+
+# graft of the Bar service hosted by Graftcode Gateway (gg) in the bar process
+GraftConfig.host = f"ws://{settings.grpc_bar}/ws"
+GraftConfig.stateless = True
 
 
 class BarClient(object):
     def __init__(self):
-        self.channel = grpc.insecure_channel(f"{settings.grpc_bar}:50052")
-        # self.channel = grpc.insecure_channel("0.0.0.0:50051")
-        self.stub = BarStub(self.channel)
+        self.stub = BarBaseService
 
     def get_order(self, order):
         try:
-            stub = self.stub.GetOrder(OrderRequest(order=order))
+            stub = self.stub.get_order(order)
 
-            return MessageToDict(
-                stub,
-                preserving_proto_field_name=True,
-                including_default_value_fields=True
-            )
-
-        except grpc.RpcError as rpc_error:
             return {
-                "order_status": rpc_error.details()
+                "order_status": stub.order_status
+            }
+
+        except HypertubeException as rpc_error:
+            return {
+                "order_status": rpc_error.args[1]
+            }
+
+        except (OSError, WebSocketException) as error:
+            return {
+                "order_status": str(error)
             }

@@ -1,31 +1,27 @@
-from grpc import StatusCode
-from grpc_interceptor.exceptions import NotFound, GrpcException
+from dataclasses import dataclass
 
-from pb.bar_pb2 import OrderResponse
-from pb.bar_pb2_grpc import BarServicer
-
-mock_drinks = {
+_mock_drinks = {
     "coffee": 10,
     "soda": 5,
     "beer": 0
 }
 
 
-class BarBaseService(BarServicer):
+@dataclass
+class OrderResponse:
+    order_status: str = ""
 
-    def GetOrder(self, request, context):
-        drinks_stock = mock_drinks.get(request.order)
+
+class BarBaseService:
+
+    @staticmethod
+    def get_order(order: str) -> OrderResponse:
+        drinks_stock = _mock_drinks.get(order)
 
         if drinks_stock is None:
-            raise GrpcException(
-                details="Drink not Found",
-                status_code=StatusCode.NOT_FOUND,
-            )
+            raise LookupError("Drink not Found")
 
         if drinks_stock == 0:
-            raise NotFound(
-                details="Drink out of stock",
-                status_code=StatusCode.NOT_FOUND,
-            )
+            raise LookupError("Drink out of stock")
 
         return OrderResponse(order_status="Delivery!")

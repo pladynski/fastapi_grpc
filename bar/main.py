@@ -1,31 +1,19 @@
 import logging
-from concurrent import futures
-
-import grpc
-from grpc_interceptor import ExceptionToStatusInterceptor
+import os
 
 from core.config import settings
-from pb.bar_pb2_grpc import add_BarServicer_to_server
-from services.bar import BarBaseService
 
-
-class BarService(BarBaseService):
-    pass
-
-
-def serve():
-    interceptors = [ExceptionToStatusInterceptor()]
-    server = grpc.server(
-        futures.ThreadPoolExecutor(max_workers=10), interceptors=interceptors
-    )
-    add_BarServicer_to_server(BarService(), server)
-    server.add_insecure_port("[::]:50052")
-    server.start()
-    server.wait_for_termination()
+# BarBaseService (services/bar.py) is hosted by Graftcode Gateway (gg) instead of a grpc.server;
+# callers use the graft that gg generates for it.
+GG_ARGS = [
+    "gg", "--modules", "./", "--runtime", "python",
+    "--types", "services.bar.BarBaseService,services.bar.OrderResponse",
+    "--port", os.environ.get("PORT", "50052"), "--httpPort", os.environ.get("HTTP_PORT", "50062"),
+]
 
 
 if __name__ == "__main__":
     logging.basicConfig(level=settings.logging_level, format=settings.log_format)
     logging.info('Bar Server Starter...')
 
-    serve()
+    os.execvp(GG_ARGS[0], GG_ARGS)

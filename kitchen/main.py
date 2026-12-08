@@ -1,31 +1,19 @@
 import logging
-from concurrent import futures
-
-import grpc
-from grpc_interceptor import ExceptionToStatusInterceptor
+import os
 
 from core.config import settings
-from pb.kitchen_pb2_grpc import add_KitchenServicer_to_server
-from services.kitchen import KitchenBaseService
 
-
-class KitchenService(KitchenBaseService):
-    pass
-
-
-def serve():
-    interceptors = [ExceptionToStatusInterceptor()]
-    server = grpc.server(
-        futures.ThreadPoolExecutor(max_workers=10), interceptors=interceptors
-    )
-    add_KitchenServicer_to_server(KitchenService(), server)
-    server.add_insecure_port("[::]:50053")
-    server.start()
-    server.wait_for_termination()
+# KitchenBaseService (services/kitchen.py) is hosted by Graftcode Gateway (gg) instead of a grpc.server;
+# callers use the graft that gg generates for it.
+GG_ARGS = [
+    "gg", "--modules", "./", "--runtime", "python",
+    "--types", "services.kitchen.KitchenBaseService,services.kitchen.OrderResponse",
+    "--port", os.environ.get("PORT", "50053"), "--httpPort", os.environ.get("HTTP_PORT", "50063"),
+]
 
 
 if __name__ == "__main__":
     logging.basicConfig(level=settings.logging_level, format=settings.log_format)
     logging.info('Kitchen Server Starter...')
 
-    serve()
+    os.execvp(GG_ARGS[0], GG_ARGS)
